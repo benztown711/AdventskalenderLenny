@@ -24,8 +24,9 @@ export const store = {
   isFound(n) { return !!day(n).found; },
   totalKeys() { return Object.values(state.days).filter(d => d.key).length; },
   totalStars() { return Object.values(state.days).reduce((s, d) => s + (d.stars || 0), 0); },
-  get streber() { return !!state.streber; },
-  set streber(v) { state.streber = !!v; persist(); },
+  // Knobel-Modus (hieß früher Streber-Modus, das Feld im Spielstand behält den alten Namen)
+  get knobelModus() { return !!state.streber; },
+  set knobelModus(v) { state.streber = !!v; persist(); },
   // Ton: genau eine Wahl, 'aus' | 'melodie' (weihnachtliche Spiel-Melodien) | 'lied' (Feuerbach-Lied auf der Startseite).
   // Alte Spielstände: Ton aus -> aus, Musik aus -> melodie, sonst lied.
   get klang() {

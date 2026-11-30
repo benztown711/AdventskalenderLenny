@@ -29,7 +29,7 @@
 
 ### Anforderung: Türöffner (siehe `specs/tueroeffner.md`)
 - Neue Türchen müssen erst gefunden werden. Bei jedem Aufruf wird zufällig einer von fünf Türöffnern gewählt
-  (Zugefrorene Türchen, Wichtel-Wirbel, Code-Schloss, Wimmel-Winterdorf, Nebel-Schatzkarte). Im Streber-Modus gibt es stattdessen immer das Knobel-Schloss. Der Anspruch steigt im Dezember.
+  (Zugefrorene Türchen, Wichtel-Wirbel, Code-Schloss, Wimmel-Winterdorf, Nebel-Schatzkarte). Im Knobel-Modus gibt es stattdessen immer das Knobel-Schloss. Der Anspruch steigt im Dezember.
 - Gefundene oder gespielte Türchen öffnen direkt. Wer ohne Tipp findet, bekommt einen Schlüssel 🗝️ (Zähler oben).
 - Die Ergebnis-Karten von Tag 20 bis 23 zeigen den Geheimcode für das Schloss des nächsten Türchens.
 
@@ -39,15 +39,27 @@
 - **Weihnachts-Melodie**: die kleinen Hintergrund-Melodien in den Türchen (live erzeugt), auf der Startseite eine sanfte Schleife "Stille Nacht" (live erzeugt) und alle Effekte. Das Lied schweigt.
 - **Feuerbach-Lied**: auf der Startseite läuft leise das Lied "Türchen auf, Herzen weit" (Datei `audio/tuerchen-auf-herzen-weit.mp3`, eigenes Lied, keine fremden Server). Die Hintergrund-Melodien in den Türchen schweigen, Effekte bleiben.
 - Das Lied startet beim ersten Tipp oder Tastendruck auf der Startseite (Browser verbieten Ton ohne Berührung), spielt in Schleife und blendet sanft ein und aus. In Türchen und Türöffnern schweigt es, beim Zurück zur Startseite läuft es an der gleichen Stelle weiter. Es pausiert auch, wenn der Tab im Hintergrund ist.
-- Download-Symbol ⬇️ neben dem Schalter für das Lied in voller Qualität (`audio/tuerchen-auf-herzen-weit-download.mp3`).
+- Das Lied in voller Qualität (`audio/tuerchen-auf-herzen-weit-download.mp3`) gibt es in den Einstellungen (Zahnrad) zum Herunterladen.
 - Der Ton-Knopf in Türchen und Türöffnern schaltet auf Aus und wieder auf die vorige Wahl zurück.
 
-### Anforderung: Streber-Modus
-- Schalter "Streber-Modus" im Kalender-Kopf, Standard aus, die Wahl bleibt auf dem Gerät gespeichert.
+### Anforderung: Knobel-Modus
+- Schalter "Knobel-Modus" in den Einstellungen (Zahnrad im Kalender-Kopf), Standard aus, die Wahl bleibt auf dem Gerät gespeichert.
 - Aus: Türöffner sind die fünf Suchspiele, das Knobel-Schloss erscheint nie, die Knobel-Ecke ist nicht sichtbar.
 - An: Vor jedem neuen Türchen kommt das Knobel-Schloss, und die Knobel-Ecke erscheint im Kalender-Kopf.
 
-### Anforderung: Knobel-Ecke (nur im Streber-Modus sichtbar)
+### Anforderung: Knobel-Ecke (nur im Knobel-Modus sichtbar)
 - Knopf "Knobel-Ecke" im Kalender-Kopf: freies Üben mit den Rätseln des Türöffners "Knobel-Schloss" (siehe `tueroeffner.md`).
 - Stufe (Leicht, Mittel, Knifflig) und Fach (Mix, Rechnen, Deutsch, Wissen) frei wählbar, die Wahl bleibt gespeichert.
 - Serie (richtig ohne Fehler und ohne Tipp 2) und Rekord. Kein Einfluss auf Türchen, Sterne oder Schlüssel.
+
+### Anforderung: Startseite für die Mannschaft
+- Unter dem Titel steht "Von Lenny für die U11 der Sportvg Feuerbach". Mehr Namen oder Daten gibt es nicht.
+- Kalender-Kopf: Sterne, Schlüssel, Ton-Schalter und ein Zahnrad. Alles Weitere liegt in den Einstellungen.
+- Einstellungen (Zahnrad): Knobel-Modus, Anleitung "Kalender auf den Startbildschirm" passend zum Gerät, Lied herunterladen.
+- Kein seitliches Überlaufen ab 320 px Breite.
+- Startbildschirm: eigenes Symbol (`icons/`, `manifest.webmanifest`). Der Kalender öffnet weiter im normalen Browser
+  (`display: browser`), damit die Sterne erhalten bleiben. Eine App-Hülle hätte auf iPhones einen getrennten Speicher.
+
+### Anforderung: Prüfen vor dem Veröffentlichen
+- `.github/workflows/pages.yml` lässt bei jedem Pull Request und vor jeder Veröffentlichung alle Tests laufen
+  (`raetsel-test`, `start-check`, `smoke`, `opener-check alle`). Veröffentlicht wird nur von `main` und nur, wenn alle Tests grün sind.

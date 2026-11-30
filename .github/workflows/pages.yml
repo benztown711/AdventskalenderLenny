@@ -1,18 +1,51 @@
-name: Kalender veröffentlichen
+name: Kalender prüfen und veröffentlichen
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  deploy:
+  test:
+    name: Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser für die Tests einrichten
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Knobel-Rätsel prüfen
+        run: node tools/raetsel-test.mjs
+      - name: Startseite prüfen
+        run: node tools/start-check.mjs
+      - name: Alle 24 Türchen prüfen
+        run: node tools/smoke.mjs
+      - name: Türöffner prüfen
+        run: node tools/opener-check.mjs alle
+      - name: Screenshots bei Fehlern sichern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: tools/shots
+  deploy:
+    name: Veröffentlichen
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -21,7 +54,7 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          cp -r index.html css js days audio .nojekyll _site/
+          cp -r index.html manifest.webmanifest css js days audio icons .nojekyll _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

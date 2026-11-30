@@ -7,12 +7,12 @@ und Vorfreude auf das nächste wecken.
 
 ## Leitplanken
 - Kostenlos: reine statische Seite (HTML, CSS, JavaScript-Module), kein Build-Schritt, kein Server, kein Login.
-- Keine personenbezogenen Daten, keine Namen, kein Tracking, keine externen Dateien oder Schriften.
+- Keine personenbezogenen Daten, keine Namen (einzige Ausnahme: die Zeile "Von Lenny für die U11 der Sportvg Feuerbach" auf der Startseite), kein Tracking, keine externen Dateien oder Schriften.
 - Fortschritt (Sterne, Rekorde) liegt nur im Browser des Kindes (localStorage).
 - Jedes Spiel läuft mit Touch (Handy, Tablet) und mit Tastatur/Maus.
 - Alle Spiele sind Eigenentwicklungen: keine Namen, Figuren, Grafiken oder Level bekannter Marken-Spiele.
 - Sprache: Deutsch, freundlich, kindgerecht, keine Gewalt gegen Menschen (Schneebälle statt Waffen).
-- Hosting: GitHub Pages über `.github/workflows/pages.yml`.
+- Hosting: GitHub Pages über `.github/workflows/pages.yml`, nur von `main` und erst nach bestandenen Tests.
 
 ## Aufbau
 | Pfad | Inhalt |
@@ -24,6 +24,7 @@ und Vorfreude auf das nächste wecken.
 | `js/opener/` | Türöffner: neue Türchen erst finden, siehe `specs/tueroeffner.md` |
 | `days/NN/game.js` | Je ein Spiel pro Türchen, siehe `specs/spiel-vertrag.md` |
 | `tools/smoke.mjs` | Automatischer Rauchtest aller Türchen (Desktop und Handy) |
+| `tools/start-check.mjs` | Test der Startseite und der Einstellungen (320, 390, 1100 px) |
 | `tools/raetsel-test.mjs` | Prüft tausende erzeugte Rätsel auf gültige Lösungen und Texte |
 
 ## Eltern-Vorschau

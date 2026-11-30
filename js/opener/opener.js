@@ -18,9 +18,9 @@ export async function runOpener(n, { onSuccess, onCancel }) {
   closeOpener();
   const params = new URLSearchParams(location.search);
   const forced = isPreview() && OPENERS.includes(params.get('tueroeffner')) ? params.get('tueroeffner') : null;
-  // Streber-Modus aus (Standard): zufällig eines der fünf Suchspiele. Streber-Modus an: immer das Knobel-Schloss.
+  // Knobel-Modus aus (Standard): zufällig eines der fünf Suchspiele. Knobel-Modus an: immer das Knobel-Schloss.
   const pool = OPENERS.filter(o => o !== 'knobel');
-  const id = forced || (store.streber ? 'knobel' : pool[Math.floor(Math.random() * pool.length)]);
+  const id = forced || (store.knobelModus ? 'knobel' : pool[Math.floor(Math.random() * pool.length)]);
 
   const el = document.createElement('div');
   el.className = 'opener'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Finde Türchen ${n}`);
