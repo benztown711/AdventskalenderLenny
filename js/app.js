@@ -14,7 +14,6 @@ let tickId = null;
 
 // Ton: genau eine Wahl (Effekte der Spiele bleiben bei Melodie und Lied an)
 const KLANG = [['aus', '🔇', 'Aus'], ['melodie', '🎄', 'Weihnachts-Melodie'], ['lied', '⚽', 'Feuerbach-Lied']];
-const JINGLE = [[64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, 0.5], [64, 4]];
 const goHome = () => { location.hash = ''; };
 let toastTimer = null;
 function calToast(text) {
@@ -80,8 +79,7 @@ function renderCalendar() {
     const b = e.target.closest('button[data-k]'); if (!b) return;
     audio.unlock(); audio.setKlang(b.dataset.k);
     view.querySelectorAll('#klang button').forEach(x => x.setAttribute('aria-checked', x === b));
-    if (b.dataset.k === 'melodie') audio.melody(JINGLE, { bpm: 150, type: 'triangle', vol: 0.1 });   // Hörprobe
-    else if (b.dataset.k === 'lied') audio.sfx('click');
+    audio.sfx('click');
   };
   view.querySelector('#streber').onclick = () => {
     audio.unlock(); audio.sfx(store.streber ? 'click' : 'power'); store.streber = !store.streber;
