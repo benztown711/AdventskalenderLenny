@@ -29,7 +29,7 @@
 
 ### Anforderung: Türöffner (siehe `specs/tueroeffner.md`)
 - Neue Türchen müssen erst gefunden werden. Bei jedem Aufruf wird zufällig einer von fünf Türöffnern gewählt
-  (Zugefrorene Türchen, Wichtel-Wirbel, Code-Schloss, Wimmel-Winterdorf, Nebel-Schatzkarte). Der Anspruch steigt im Dezember.
+  (Zugefrorene Türchen, Wichtel-Wirbel, Code-Schloss, Wimmel-Winterdorf, Nebel-Schatzkarte). Im Streber-Modus gibt es stattdessen immer das Knobel-Schloss. Der Anspruch steigt im Dezember.
 - Gefundene oder gespielte Türchen öffnen direkt. Wer ohne Tipp findet, bekommt einen Schlüssel 🗝️ (Zähler oben).
 - Die Ergebnis-Karten von Tag 20 bis 23 zeigen den Geheimcode für das Schloss des nächsten Türchens.
 
@@ -39,3 +39,12 @@
 - In Türchen und Türöffnern schweigt sie, beim Zurück zur Startseite läuft sie an der gleichen Stelle weiter. Sie pausiert auch, wenn der Tab im Hintergrund ist.
 - Der Ton-Knopf auf der Startseite schaltet Musik und Effekte gemeinsam stumm. Bei "Ton aus" bleibt es auch nach dem Neuladen still.
 
+### Anforderung: Streber-Modus
+- Schalter "Streber-Modus" im Kalender-Kopf, Standard aus, die Wahl bleibt auf dem Gerät gespeichert.
+- Aus: Türöffner sind die fünf Suchspiele, das Knobel-Schloss erscheint nie, die Knobel-Ecke ist nicht sichtbar.
+- An: Vor jedem neuen Türchen kommt das Knobel-Schloss, und die Knobel-Ecke erscheint im Kalender-Kopf.
+
+### Anforderung: Knobel-Ecke (nur im Streber-Modus sichtbar)
+- Knopf "Knobel-Ecke" im Kalender-Kopf: freies Üben mit den Rätseln des Türöffners "Knobel-Schloss" (siehe `tueroeffner.md`).
+- Stufe (Leicht, Mittel, Knifflig) und Fach (Mix, Rechnen, Deutsch, Wissen) frei wählbar, die Wahl bleibt gespeichert.
+- Serie (richtig ohne Fehler und ohne Tipp 2) und Rekord. Kein Einfluss auf Türchen, Sterne oder Schlüssel.

@@ -6,6 +6,7 @@ import { syncTime, unlockedDay, secondsToNext, isPreview } from './core/time.js'
 import { openDay, closeDay } from './core/shell.js';
 import { runOpener, closeOpener } from './opener/opener.js';
 import { startMusik } from './core/musik.js';
+import { openKnobelEcke, closeKnobelEcke } from './core/knobel-ecke.js';
 
 const view = document.getElementById('view');
 const ORDER = [7, 18, 3, 22, 11, 1, 15, 24, 9, 5, 20, 13, 2, 17, 8, 23, 12, 6, 19, 4, 21, 10, 16, 14];
@@ -37,7 +38,9 @@ function renderCalendar() {
           <span class="chip big">⭐ <b>${store.totalStars()}</b> / 72</span>
           ${store.totalKeys() ? `<span class="chip big" title="Ohne Tipp gefundene Türchen">🗝️ <b>${store.totalKeys()}</b></span>` : ''}
           <button class="chip big" id="mute">${audio.muted ? '🔇 Ton aus' : '🔊 Ton an'}</button>
+          <button class="chip big streber${store.streber ? ' on' : ''}" id="streber" role="switch" aria-checked="${store.streber}" title="Rätsel statt Suchspiele vor neuen Türchen">🎓 Streber-Modus: <b>${store.streber ? 'an' : 'aus'}</b></button>
         </div>
+        ${store.streber ? '<button class="knobel-btn" id="knobel">🧩 Knobel-Ecke <span>Rätsel zum Üben</span></button>' : ''}
       </header>
       <div class="grid">${ORDER.map(n => {
         const m = DAYS[n - 1], d = store.day(n);
@@ -51,7 +54,7 @@ function renderCalendar() {
           ${state === 'ready' ? `<span class="door-new${isToday ? ' heute' : ''}">${isToday ? 'HEUTE' : 'NEU!'}</span>` : ''}
         </button>`;
       }).join('')}</div>
-      <footer class="cal-foot"><div id="count"></div><div class="foot-note">Neue Türchen musst du erst finden. Schaffst du es ohne Tipp, gibt es einen Schlüssel 🗝️.<br>Jedes Türchen bringt bis zu 3 Sterne. Sie bleiben auf diesem Gerät gespeichert.</div>${isPreview() ? '<div class="preview">Vorschau-Modus</div>' : ''}</footer>
+      <footer class="cal-foot"><div id="count"></div><div class="foot-note">Neue Türchen musst du erst finden. Schaffst du es ohne Tipp, gibt es einen Schlüssel 🗝️.<br>Streber-Modus: Statt der Suchspiele löst du Rätsel aus Rechnen, Deutsch und Wissen.<br>Jedes Türchen bringt bis zu 3 Sterne. Sie bleiben auf diesem Gerät gespeichert.</div>${isPreview() ? '<div class="preview">Vorschau-Modus</div>' : ''}</footer>
     </div>`;
   const count = view.querySelector('#count');
   const tick = () => {
@@ -68,6 +71,12 @@ function renderCalendar() {
   };
   clearInterval(tickId); tickId = setInterval(tick, 1000); tick();
   view.querySelector('#mute').onclick = e => { audio.unlock(); audio.setMuted(!audio.muted); e.currentTarget.textContent = audio.muted ? '🔇 Ton aus' : '🔊 Ton an'; };
+  view.querySelector('#streber').onclick = () => {
+    audio.unlock(); audio.sfx(store.streber ? 'click' : 'power'); store.streber = !store.streber;
+    renderCalendar(); view.querySelector('#streber')?.focus({ preventScroll: true });
+  };
+  const knobelBtn = view.querySelector('#knobel');
+  if (knobelBtn) knobelBtn.onclick = () => { audio.unlock(); audio.sfx('click'); openKnobelEcke(); };
   view.querySelector('.grid').onclick = e => {
     const door = e.target.closest('.door'); if (!door) return;
     const n = +door.dataset.n; audio.unlock();
@@ -92,7 +101,7 @@ function startOpener(n) {
 
 function route() {
   clearInterval(tickId);
-  closeOpener();
+  closeOpener(); closeKnobelEcke();
   const m = location.hash.match(/^#\/(\d{1,2})$/);
   const n = m ? +m[1] : 0;
   // Direktlink auf ein neues Türchen: erst finden (in der Eltern-Vorschau nicht, damit Tests direkt starten können)

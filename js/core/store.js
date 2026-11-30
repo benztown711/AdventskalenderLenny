@@ -24,6 +24,8 @@ export const store = {
   isFound(n) { return !!day(n).found; },
   totalKeys() { return Object.values(state.days).filter(d => d.key).length; },
   totalStars() { return Object.values(state.days).reduce((s, d) => s + (d.stars || 0), 0); },
+  get streber() { return !!state.streber; },
+  set streber(v) { state.streber = !!v; persist(); },
   get muted() { return !!state.muted; },
   set muted(v) { state.muted = !!v; persist(); },
 };
