@@ -5,6 +5,7 @@ import { fx } from './core/fx.js';
 import { syncTime, unlockedDay, secondsToNext, isPreview } from './core/time.js';
 import { openDay, closeDay } from './core/shell.js';
 import { runOpener, closeOpener } from './opener/opener.js';
+import { startMusik } from './core/musik.js';
 
 const view = document.getElementById('view');
 const ORDER = [7, 18, 3, 22, 11, 1, 15, 24, 9, 5, 20, 13, 2, 17, 8, 23, 12, 6, 19, 4, 21, 10, 16, 14];
@@ -124,5 +125,6 @@ function route() {
   })(last);
 })();
 
+startMusik();
 addEventListener('hashchange', route);
 syncTime().finally(route);
