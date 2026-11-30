@@ -46,7 +46,8 @@ for (const n of list) {
         await page.waitForTimeout(60);
       }
       await page.waitForTimeout(600);
-      const empty = await page.evaluate(() => !document.querySelector('.stage')?.children.length);
+      // Der Zufalls-Tipper kann ein Spiel regulär beenden und zum Kalender zurückkehren: dann gibt es keine Spielfläche mehr.
+      const empty = await page.evaluate(() => { const st = document.querySelector('.stage'); return !!st && !st.children.length; });
       if (empty) errors.push('Spielfläche ist leer');
     } catch (e) { errors.push('ablauf: ' + e.message.split('\n')[0]); }
     await page.screenshot({ path: path.join(shots, `tag${String(n).padStart(2, '0')}${mobile ? '-m' : ''}.png`) });

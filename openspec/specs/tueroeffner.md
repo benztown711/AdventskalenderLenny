@@ -4,7 +4,7 @@
 - Ein neues Türchen (freigeschaltet, noch nicht gespielt, noch nicht gefunden) startet nicht sofort. Erst erscheint ein
   Türöffner: ein kurzes Such- oder Knobelspiel (Ziel 15 bis 90 Sekunden), an dessen Ende das Türchen aufgeht.
 - Bei jedem Aufruf wird zufällig einer von fünf Türöffnern gewählt: `frost`, `wirbel`, `schloss`, `dorf`, `karte`.
-  `knobel` kommt nur im Streber-Modus (Schalter im Kalender-Kopf, Standard aus), dann aber immer.
+  `knobel` kommt nur im Knobel-Modus (Schalter im Kalender-Kopf, Standard aus), dann aber immer.
   Neu laden lost neu aus.
 - Gefundene oder gespielte Türchen öffnen danach immer direkt. Auch Direktlinks auf neue Türchen führen erst zum Türöffner.
 - Niemand bleibt hängen: gestufte Hilfe, spätestens nach etwa 60 Sekunden führt die Hilfe sicher zum Ziel.

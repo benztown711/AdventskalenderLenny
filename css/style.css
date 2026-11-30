@@ -19,7 +19,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---------- Kalender ---------- */
 .cal { max-width: 860px; margin: 0 auto; padding: 22px 16px 40px; }
 .cal-head { text-align: center; }
-.cal-head h1 { margin: 6px 0 0; font-size: clamp(38px, 9vw, 76px); line-height: .95; letter-spacing: -.02em; font-weight: 800; }
+.cal-head h1 { margin: 6px 0 0; font-size: clamp(24px, 8.6vw, 76px); line-height: .95; letter-spacing: -.02em; font-weight: 800; }
 .cal-head h1 span:first-child { color: var(--gold); text-shadow: 0 4px 0 #b9791b, 0 0 34px rgba(255, 209, 102, .5); }
 .cal-head h1 span:last-child { color: #fff; text-shadow: 0 4px 0 #6a7fd6, 0 0 34px rgba(142, 202, 230, .5); }
 .sub { margin: 6px 0 14px; color: var(--dim); font-size: 17px; }
@@ -37,7 +37,18 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .chip.seg button { flex: 1 1 0; flex-direction: column; gap: 1px; padding: 6px 4px; font-size: 13.5px; line-height: 1.15; white-space: normal; text-align: center; min-height: 54px; }
   .chip.seg a { padding: 6px 12px; }
 }
-.chip.streber.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 209, 102, .35); }
+.chip.gear { min-height: 40px; cursor: pointer; }
+.chip.gear:active { background: rgba(255, 255, 255, .16); }
+@media (max-width: 520px) { .chip.seg { order: 5; } .chip.gear span { display: none; } .sub { font-size: 15px; } }
+.set-card { width: min(520px, 100%); text-align: left; }
+.set-card h2 { margin: 0 44px 10px 0; font-size: 24px; color: var(--gold); }
+.set-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.set-row h3 { margin: 0 0 4px; font-size: 18px; }
+.set-row p, .set-row ol { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--dim); }
+.set-row ol { padding-left: 22px; } .set-row li b { color: var(--ink); }
+.set-row .btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 16px; padding: 9px 16px; text-decoration: none; color: inherit; }
+.set-row .btn[aria-checked="true"] { border-color: var(--gold); background: rgba(255, 209, 102, .2); }
+.set-row .btn b { color: var(--gold); }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; perspective: 900px; }
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
 .door {
@@ -126,7 +137,7 @@ body.in-game { overflow: hidden; }
 .door-new.heute { background: var(--gold); color: #3b2500; font-size: 12px; font-weight: 800; }
 .door.today .door-num { animation: heute 1.6s ease-in-out infinite; }
 @keyframes heute { 50% { transform: scale(1.14); } }
-.foot-note { margin-top: 10px; font-size: 14px; color: var(--dim); opacity: .8; }
+.foot-note { margin-top: 10px; font-size: 14px; line-height: 1.35; color: var(--dim); opacity: .8; }
 .cal-toast { position: fixed; left: 50%; bottom: 9vh; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; z-index: 40; max-width: min(92vw, 460px); text-align: center; background: #101a4a; border: 2px solid var(--gold); color: #fff; font-weight: 800; font-size: 18px; padding: 12px 20px; border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); transition: transform .25s cubic-bezier(.2, 1.5, .4, 1), opacity .2s; }
 .cal-toast.show { transform: translate(-50%, 0); opacity: 1; }
 .starsinfo { font-size: 15px !important; color: var(--gold); background: rgba(0, 0, 0, .22); border-radius: 12px; padding: 8px 10px; }
