@@ -37,7 +37,7 @@
 - Auf der Startseite läuft leise das Lied "Türchen auf, Herzen weit" (Datei `audio/tuerchen-auf-herzen-weit.mp3`, eigenes Lied, keine fremden Server).
 - Die Musik startet beim ersten Tipp oder Tastendruck auf der Startseite (Browser verbieten Ton ohne Berührung), spielt in Schleife und blendet sanft ein und aus.
 - In Türchen und Türöffnern schweigt sie, beim Zurück zur Startseite läuft sie an der gleichen Stelle weiter. Sie pausiert auch, wenn der Tab im Hintergrund ist.
-- Der Ton-Knopf auf der Startseite schaltet Musik und Effekte gemeinsam stumm. Bei "Ton aus" bleibt es auch nach dem Neuladen still.
+- Eigener Schalter "Musik" im Kalender-Kopf (Standard an, gespeichert) und Download-Symbol ⬇️ für das Lied in voller Qualität (`audio/tuerchen-auf-herzen-weit-download.mp3`). Der Ton-Knopf schaltet Musik und Effekte gemeinsam stumm. Bei "Ton aus" bleibt es auch nach dem Neuladen still.
 
 ### Anforderung: Streber-Modus
 - Schalter "Streber-Modus" im Kalender-Kopf, Standard aus, die Wahl bleibt auf dem Gerät gespeichert.

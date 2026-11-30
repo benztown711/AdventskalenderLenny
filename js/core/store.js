@@ -26,6 +26,8 @@ export const store = {
   totalStars() { return Object.values(state.days).reduce((s, d) => s + (d.stars || 0), 0); },
   get streber() { return !!state.streber; },
   set streber(v) { state.streber = !!v; persist(); },
+  get musik() { return state.musik !== false; },   // Hintergrundmusik, Standard an
+  set musik(v) { state.musik = !!v; persist(); },
   get muted() { return !!state.muted; },
   set muted(v) { state.muted = !!v; persist(); },
 };

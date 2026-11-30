@@ -27,6 +27,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 14px; white-space: nowrap; }
 .chip.big { font-size: 17px; padding: 6px 16px; }
 .chip b { color: var(--gold); }
+.chip.music { padding: 0; overflow: hidden; }
+.chip.music button, .chip.music a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 6px 14px; color: inherit; font: inherit; text-decoration: none; background: none; border: 0; cursor: pointer; }
+.chip.music a { border-left: 1px solid var(--line); padding: 6px 13px; }
+.chip.music button:active, .chip.music a:active { background: rgba(255, 255, 255, .12); }
 .chip.streber.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 209, 102, .35); }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; perspective: 900px; }
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
