@@ -5,7 +5,7 @@ import { audio } from '../core/audio.js';
 import { fx } from '../core/fx.js';
 import { isPreview } from '../core/time.js';
 
-export const OPENERS = ['frost', 'wirbel', 'schloss', 'dorf', 'karte'];
+export const OPENERS = ['frost', 'wirbel', 'schloss', 'dorf', 'karte', 'knobel'];
 // Geheimcode für Türchen n (zweistellig). Steht auf der Ergebnis-Karte des Vortags (Tag 20 bis 23).
 export const secretCode = n => String((n * 37 + 11) % 90 + 10);
 export const weekOf = n => (n <= 6 ? 1 : n <= 13 ? 2 : n <= 20 ? 3 : 4);
@@ -18,7 +18,9 @@ export async function runOpener(n, { onSuccess, onCancel }) {
   closeOpener();
   const params = new URLSearchParams(location.search);
   const forced = isPreview() && OPENERS.includes(params.get('tueroeffner')) ? params.get('tueroeffner') : null;
-  const id = forced || OPENERS[Math.floor(Math.random() * OPENERS.length)];
+  // Streber-Modus aus (Standard): zufällig eines der fünf Suchspiele. Streber-Modus an: immer das Knobel-Schloss.
+  const pool = OPENERS.filter(o => o !== 'knobel');
+  const id = forced || (store.streber ? 'knobel' : pool[Math.floor(Math.random() * pool.length)]);
 
   const el = document.createElement('div');
   el.className = 'opener'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Finde Türchen ${n}`);
