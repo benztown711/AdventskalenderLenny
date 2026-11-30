@@ -10,9 +10,29 @@ const FADE = 1.2;      // Sekunden ein- und ausblenden
 
 let el = null, gain = null, stopTimer = null;
 
-// Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar, Ton an
-const wanted = () => !document.hidden && !audio.muted && store.musik
+// Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar, Wahl "Feuerbach-Lied"
+const startseite = () => !document.hidden
   && !document.body.classList.contains('in-game') && !document.body.classList.contains('in-opener');
+const wanted = () => startseite() && store.klang === 'lied';
+const wantedMelodie = () => startseite() && store.klang === 'melodie';
+
+// "Stille Nacht" (gemeinfrei) als sanfte Schleife für die Stufe "Weihnachts-Melodie", Note für Note geplant,
+// damit sie beim Wechsel sofort verstummt. [MIDI-Note, Schläge (Achtel = 0.5)]
+const TUNE = [[67, 1.5], [69, .5], [67, 1], [64, 3], [67, 1.5], [69, .5], [67, 1], [64, 3], [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3],
+  [69, 2], [69, 1], [72, 1.5], [71, .5], [69, 1], [67, 1.5], [69, .5], [67, 1], [64, 3], [69, 2], [69, 1], [72, 1.5], [71, .5], [69, 1], [67, 1.5], [69, .5], [67, 1], [64, 3],
+  [74, 2], [74, 1], [77, 1.5], [74, .5], [71, 1], [72, 3], [76, 3], [72, 1.5], [67, .5], [64, 1], [67, 1.5], [65, .5], [62, 1], [60, 3], [0, 3]];
+const BEAT = 60 / 84;
+let melTimer = null, melIdx = 0;
+function melodie(on) {
+  if (!on) { clearTimeout(melTimer); melTimer = null; return; }
+  if (melTimer || !audio.node()) return;
+  const step = () => {
+    const [n, b] = TUNE[melIdx]; melIdx = (melIdx + 1) % TUNE.length;
+    if (n) audio.tone(audio.midi(n), b * BEAT * 0.95, 'sine', 0.07);
+    melTimer = setTimeout(step, b * BEAT * 1000);
+  };
+  step();
+}
 
 function build() {
   const n = audio.node();
@@ -37,6 +57,7 @@ function ramp(to) {
 
 function sync() {
   clearTimeout(stopTimer);
+  melodie(wantedMelodie());
   if (wanted()) {
     if (!build()) return;
     audio.node().ctx.resume?.();
@@ -49,12 +70,9 @@ function sync() {
   }
 }
 
-// Musik-Schalter auf der Startseite (unabhängig vom Ton-Knopf für Effekte)
-export function setMusik(on) { store.musik = on; audio.unlock(); sync(); }
-
 export function startMusik() {
   // Erster Tipp (oder Taste) auf der Startseite startet die Musik, später auch das Wiederaufnehmen
-  const gesture = () => { if (wanted()) { audio.unlock(); sync(); } };
+  const gesture = () => { if (wanted() || wantedMelodie()) { audio.unlock(); sync(); } };
   addEventListener('pointerdown', gesture, true);
   addEventListener('keydown', gesture, true);
   document.addEventListener('visibilitychange', sync);

@@ -33,11 +33,14 @@
 - Gefundene oder gespielte Türchen öffnen direkt. Wer ohne Tipp findet, bekommt einen Schlüssel 🗝️ (Zähler oben).
 - Die Ergebnis-Karten von Tag 20 bis 23 zeigen den Geheimcode für das Schloss des nächsten Türchens.
 
-### Anforderung: Hintergrundmusik
-- Auf der Startseite läuft leise das Lied "Türchen auf, Herzen weit" (Datei `audio/tuerchen-auf-herzen-weit.mp3`, eigenes Lied, keine fremden Server).
-- Die Musik startet beim ersten Tipp oder Tastendruck auf der Startseite (Browser verbieten Ton ohne Berührung), spielt in Schleife und blendet sanft ein und aus.
-- In Türchen und Türöffnern schweigt sie, beim Zurück zur Startseite läuft sie an der gleichen Stelle weiter. Sie pausiert auch, wenn der Tab im Hintergrund ist.
-- Eigener Schalter "Musik" im Kalender-Kopf (Standard an, gespeichert) und Download-Symbol ⬇️ für das Lied in voller Qualität (`audio/tuerchen-auf-herzen-weit-download.mp3`). Der Ton-Knopf schaltet Musik und Effekte gemeinsam stumm. Bei "Ton aus" bleibt es auch nach dem Neuladen still.
+### Anforderung: Ton (ein dreistufiger Schalter)
+- Im Kalender-Kopf gibt es genau einen Ton-Schalter mit drei Stufen: **Aus**, **Weihnachts-Melodie**, **Feuerbach-Lied**. Es gilt immer nur eine Stufe, nie beides gleichzeitig. Die Wahl bleibt auf dem Gerät gespeichert (Standard: Feuerbach-Lied). Alte Spielstände werden übernommen (Ton aus -> Aus, Musik aus -> Weihnachts-Melodie).
+- **Aus**: komplett still (Effekte, Melodien, Lied).
+- **Weihnachts-Melodie**: die kleinen Hintergrund-Melodien in den Türchen (live erzeugt), auf der Startseite eine sanfte Schleife "Stille Nacht" (live erzeugt) und alle Effekte. Das Lied schweigt.
+- **Feuerbach-Lied**: auf der Startseite läuft leise das Lied "Türchen auf, Herzen weit" (Datei `audio/tuerchen-auf-herzen-weit.mp3`, eigenes Lied, keine fremden Server). Die Hintergrund-Melodien in den Türchen schweigen, Effekte bleiben.
+- Das Lied startet beim ersten Tipp oder Tastendruck auf der Startseite (Browser verbieten Ton ohne Berührung), spielt in Schleife und blendet sanft ein und aus. In Türchen und Türöffnern schweigt es, beim Zurück zur Startseite läuft es an der gleichen Stelle weiter. Es pausiert auch, wenn der Tab im Hintergrund ist.
+- Download-Symbol ⬇️ neben dem Schalter für das Lied in voller Qualität (`audio/tuerchen-auf-herzen-weit-download.mp3`).
+- Der Ton-Knopf in Türchen und Türöffnern schaltet auf Aus und wieder auf die vorige Wahl zurück.
 
 ### Anforderung: Streber-Modus
 - Schalter "Streber-Modus" im Kalender-Kopf, Standard aus, die Wahl bleibt auf dem Gerät gespeichert.

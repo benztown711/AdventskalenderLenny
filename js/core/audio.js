@@ -46,7 +46,7 @@ export const audio = {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ac = new AC(); master = ac.createGain();
-      master.gain.value = store.muted ? 0 : 0.6; master.connect(ac.destination);
+      master.gain.value = store.klang === 'aus' ? 0 : 0.6; master.connect(ac.destination);
     }
     if (ac.state === 'suspended') ac.resume();
   },
@@ -58,14 +58,19 @@ export const audio = {
     const play = () => {
       if (stopped || !ac) return;
       let t = 0;
-      for (const [n, b] of notes) { if (n) tone(midi(n), b * beat * 0.9, type, vol, null, t); t += b * beat; }
+      // Hintergrund-Schleifen sind die "weihnachtliche Melodie": beim Feuerbach-Lied schweigen sie (entweder oder)
+      const leise = loop && store.klang === 'lied';
+      for (const [n, b] of notes) { if (n && !leise) tone(midi(n), b * beat * 0.9, type, vol, null, t); t += b * beat; }
       if (loop) timer = setTimeout(play, t * 1000);
     };
     play();
     return () => { stopped = true; clearTimeout(timer); };
   },
-  get muted() { return store.muted; },
-  setMuted(m) { store.muted = m; if (master) master.gain.value = m ? 0 : 0.6; muteListeners.forEach(fn => { try { fn(m); } catch {} }); },
+  get klang() { return store.klang; },
+  setKlang(k) { store.klang = k; if (master) master.gain.value = k === 'aus' ? 0 : 0.6; muteListeners.forEach(fn => { try { fn(k); } catch {} }); },
+  // Ton-Knopf in Spielen und Türöffnern: stumm schalten und die vorige Wahl zurückholen
+  get muted() { return store.klang === 'aus'; },
+  setMuted(m) { this.setKlang(m ? 'aus' : store.klangZuletzt); },
   // Für die Hintergrundmusik: Audio-Kontext samt Hauptregler (erst nach unlock() vorhanden) und Stumm-Meldung
   node() { return ac ? { ctx: ac, out: master } : null; },
   onMute(fn) { muteListeners.push(fn); },
