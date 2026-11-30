@@ -10,8 +10,8 @@ const FADE = 1.2;      // Sekunden ein- und ausblenden
 
 let el = null, gain = null, stopTimer = null;
 
-// Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar, Ton an
-const wanted = () => !document.hidden && !audio.muted && store.musik
+// Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar, Wahl "Feuerbach-Lied"
+const wanted = () => !document.hidden && store.klang === 'lied'
   && !document.body.classList.contains('in-game') && !document.body.classList.contains('in-opener');
 
 function build() {
@@ -48,9 +48,6 @@ function sync() {
     stopTimer = setTimeout(() => { if (!wanted()) el.pause(); }, FADE * 1000 + 80);
   }
 }
-
-// Musik-Schalter auf der Startseite (unabhängig vom Ton-Knopf für Effekte)
-export function setMusik(on) { store.musik = on; audio.unlock(); sync(); }
 
 export function startMusik() {
   // Erster Tipp (oder Taste) auf der Startseite startet die Musik, später auch das Wiederaufnehmen

@@ -5,13 +5,16 @@ import { fx } from './core/fx.js';
 import { syncTime, unlockedDay, secondsToNext, isPreview } from './core/time.js';
 import { openDay, closeDay } from './core/shell.js';
 import { runOpener, closeOpener } from './opener/opener.js';
-import { startMusik, setMusik } from './core/musik.js';
+import { startMusik } from './core/musik.js';
 import { openKnobelEcke, closeKnobelEcke } from './core/knobel-ecke.js';
 
 const view = document.getElementById('view');
 const ORDER = [7, 18, 3, 22, 11, 1, 15, 24, 9, 5, 20, 13, 2, 17, 8, 23, 12, 6, 19, 4, 21, 10, 16, 14];
 let tickId = null;
 
+// Ton: genau eine Wahl (Effekte der Spiele bleiben bei Melodie und Lied an)
+const KLANG = [['aus', '🔇', 'Aus'], ['melodie', '🎄', 'Weihnachts-Melodie'], ['lied', '⚽', 'Feuerbach-Lied']];
+const JINGLE = [[64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, 0.5], [64, 4]];
 const goHome = () => { location.hash = ''; };
 let toastTimer = null;
 function calToast(text) {
@@ -37,8 +40,10 @@ function renderCalendar() {
         <div class="cal-stats">
           <span class="chip big">⭐ <b>${store.totalStars()}</b> / 72</span>
           ${store.totalKeys() ? `<span class="chip big" title="Ohne Tipp gefundene Türchen">🗝️ <b>${store.totalKeys()}</b></span>` : ''}
-          <button class="chip big" id="mute">${audio.muted ? '🔇 Ton aus' : '🔊 Ton an'}</button>
-          <span class="chip big music"><button id="musik" type="button" role="switch" aria-checked="${store.musik}">🎵 Musik: <b>${store.musik ? 'an' : 'aus'}</b></button><a id="dl" href="audio/tuerchen-auf-herzen-weit-download.mp3" download="Tuerchen-auf-Herzen-weit.mp3" title="Lied herunterladen" aria-label="Lied „Türchen auf, Herzen weit“ herunterladen">⬇️</a></span>
+          <div class="chip big seg" id="klang" role="radiogroup" aria-label="Ton">
+            ${KLANG.map(([k, icon, name]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${store.klang === k}"><span aria-hidden="true">${icon}</span><span>${name}</span></button>`).join('')}
+            <a id="dl" href="audio/tuerchen-auf-herzen-weit-download.mp3" download="Tuerchen-auf-Herzen-weit.mp3" title="Feuerbach-Lied herunterladen" aria-label="Feuerbach-Lied „Türchen auf, Herzen weit“ herunterladen">⬇️</a>
+          </div>
           <button class="chip big streber${store.streber ? ' on' : ''}" id="streber" role="switch" aria-checked="${store.streber}" title="Rätsel statt Suchspiele vor neuen Türchen">🎓 Streber-Modus: <b>${store.streber ? 'an' : 'aus'}</b></button>
         </div>
         ${store.streber ? '<button class="knobel-btn" id="knobel">🧩 Knobel-Ecke <span>Rätsel zum Üben</span></button>' : ''}
@@ -71,10 +76,12 @@ function renderCalendar() {
     count.innerHTML = (u === 0 ? 'Das erste Türchen öffnet in ' : 'Nächstes Türchen in ') + `<b>${fmt(s)}</b>`;
   };
   clearInterval(tickId); tickId = setInterval(tick, 1000); tick();
-  view.querySelector('#mute').onclick = e => { audio.unlock(); audio.setMuted(!audio.muted); e.currentTarget.textContent = audio.muted ? '🔇 Ton aus' : '🔊 Ton an'; };
-  view.querySelector('#musik').onclick = e => {
-    const b = e.currentTarget; setMusik(!store.musik); audio.sfx('click');
-    b.setAttribute('aria-checked', store.musik); b.querySelector('b').textContent = store.musik ? 'an' : 'aus';
+  view.querySelector('#klang').onclick = e => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    audio.unlock(); audio.setKlang(b.dataset.k);
+    view.querySelectorAll('#klang button').forEach(x => x.setAttribute('aria-checked', x === b));
+    if (b.dataset.k === 'melodie') audio.melody(JINGLE, { bpm: 150, type: 'triangle', vol: 0.1 });   // Hörprobe
+    else if (b.dataset.k === 'lied') audio.sfx('click');
   };
   view.querySelector('#streber').onclick = () => {
     audio.unlock(); audio.sfx(store.streber ? 'click' : 'power'); store.streber = !store.streber;

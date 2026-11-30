@@ -26,8 +26,13 @@ export const store = {
   totalStars() { return Object.values(state.days).reduce((s, d) => s + (d.stars || 0), 0); },
   get streber() { return !!state.streber; },
   set streber(v) { state.streber = !!v; persist(); },
-  get musik() { return state.musik !== false; },   // Hintergrundmusik, Standard an
-  set musik(v) { state.musik = !!v; persist(); },
-  get muted() { return !!state.muted; },
-  set muted(v) { state.muted = !!v; persist(); },
+  // Ton: genau eine Wahl, 'aus' | 'melodie' (weihnachtliche Spiel-Melodien) | 'lied' (Feuerbach-Lied auf der Startseite).
+  // Alte Spielstände: Ton aus -> aus, Musik aus -> melodie, sonst lied.
+  get klang() {
+    if (['aus', 'melodie', 'lied'].includes(state.klang)) return state.klang;
+    return state.muted ? 'aus' : state.musik === false ? 'melodie' : 'lied';
+  },
+  set klang(v) { state.klang = v; if (v !== 'aus') state.klangZuletzt = v; persist(); },
+  // Wahl vor dem Stummschalten (für den Ton-Knopf in den Spielen)
+  get klangZuletzt() { return ['melodie', 'lied'].includes(state.klangZuletzt) ? state.klangZuletzt : (state.musik === false ? 'melodie' : 'lied'); },
 };
