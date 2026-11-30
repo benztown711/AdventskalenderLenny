@@ -48,3 +48,7 @@
 - Knopf "Knobel-Ecke" im Kalender-Kopf: freies Üben mit den Rätseln des Türöffners "Knobel-Schloss" (siehe `tueroeffner.md`).
 - Stufe (Leicht, Mittel, Knifflig) und Fach (Mix, Rechnen, Deutsch, Wissen) frei wählbar, die Wahl bleibt gespeichert.
 - Serie (richtig ohne Fehler und ohne Tipp 2) und Rekord. Kein Einfluss auf Türchen, Sterne oder Schlüssel.
+
+### Anforderung: Lebkuchenhaus
+- Hinter allen 24 Türchen steht als dezente Kulisse ein gezeichnetes Lebkuchenhaus der Sportvg Feuerbach (`js/core/haus.js`, inline SVG, kein Vereinslogo). Die Türchen sind leicht durchscheinend, sodass das Haus mit dem Schriftzug "Sportvg Feuerbach" durchschimmert. Dach rot-weiß, Zuckerstangen, Fußball-Bonbons, Lebkuchenmännchen im Vereinstrikot.
+- Das Haus liegt hinter dem Türchen-Raster, bewegt sich mit ihm und endet mit dem Schnee unter dem Raster, ohne die Fußzeile zu verdecken. Der Schornstein-Rauch entfällt bei "Bewegung reduzieren".

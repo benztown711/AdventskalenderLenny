@@ -6,6 +6,7 @@ import { syncTime, unlockedDay, secondsToNext, isPreview } from './core/time.js'
 import { openDay, closeDay } from './core/shell.js';
 import { runOpener, closeOpener } from './opener/opener.js';
 import { startMusik, setMusik } from './core/musik.js';
+import { HAUS_SVG } from './core/haus.js';
 import { openKnobelEcke, closeKnobelEcke } from './core/knobel-ecke.js';
 
 const view = document.getElementById('view');
@@ -43,6 +44,7 @@ function renderCalendar() {
         </div>
         ${store.streber ? '<button class="knobel-btn" id="knobel">🧩 Knobel-Ecke <span>Rätsel zum Üben</span></button>' : ''}
       </header>
+      <div class="grid-wrap"><div class="haus" aria-hidden="true">${HAUS_SVG}</div>
       <div class="grid">${ORDER.map(n => {
         const m = DAYS[n - 1], d = store.day(n);
         const state = n > u ? 'locked' : (store.isPlayed(n) ? 'opened' : 'ready');
@@ -54,7 +56,7 @@ function renderCalendar() {
           ${state === 'locked' ? '<span class="door-lock">🔒</span>' : ''}
           ${state === 'ready' ? `<span class="door-new${isToday ? ' heute' : ''}">${isToday ? 'HEUTE' : 'NEU!'}</span>` : ''}
         </button>`;
-      }).join('')}</div>
+      }).join('')}</div></div>
       <footer class="cal-foot"><div id="count"></div><div class="foot-note">Neue Türchen musst du erst finden. Schaffst du es ohne Tipp, gibt es einen Schlüssel 🗝️.<br>Streber-Modus: Statt der Suchspiele löst du Rätsel aus Rechnen, Deutsch und Wissen.<br>Jedes Türchen bringt bis zu 3 Sterne. Sie bleiben auf diesem Gerät gespeichert.</div>${isPreview() ? '<div class="preview">Vorschau-Modus</div>' : ''}</footer>
     </div>`;
   const count = view.querySelector('#count');

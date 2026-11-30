@@ -32,11 +32,19 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .chip.music a { border-left: 1px solid var(--line); padding: 6px 13px; }
 .chip.music button:active, .chip.music a:active { background: rgba(255, 255, 255, .12); }
 .chip.streber.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 209, 102, .35); }
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; perspective: 900px; }
+.grid-wrap { position: relative; margin-top: 22px; }
+/* Lebkuchenhaus der Sportvg Feuerbach: steht hinter allen Türchen und scheint durch die durchscheinenden Türchen */
+.haus { position: absolute; left: 50%; width: 100vw; transform: translateX(-50%); top: -8px; bottom: 0; overflow: hidden; pointer-events: none; opacity: .62; }
+.haus svg { display: block; width: 92%; height: 100%; margin: 0 auto; }
+.haus-rauch circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: rauch 4.8s ease-out infinite; }
+.haus-rauch circle:nth-child(2) { animation-delay: 1.6s; } .haus-rauch circle:nth-child(3) { animation-delay: 3.2s; }
+@keyframes rauch { 0% { opacity: .75; transform: translateY(14px) scale(.5); } 100% { opacity: 0; transform: translateY(-22px) scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .haus-rauch { display: none; } }
+.grid { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; perspective: 900px; }
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
 .door {
   position: relative; aspect-ratio: 1; border-radius: 18px; font-weight: 800;
-  background: linear-gradient(145deg, hsl(calc(var(--i) * 47), 70%, 52%), hsl(calc(var(--i) * 47 + 40), 75%, 38%));
+  background: linear-gradient(145deg, hsl(calc(var(--i) * 47) 70% 52% / .68), hsl(calc(var(--i) * 47 + 40) 75% 38% / .68));
   box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .22), inset 0 2px 0 rgba(255, 255, 255, .35), 0 8px 18px rgba(0, 0, 0, .35);
   transition: transform .15s; transform-origin: left center; overflow: hidden;
 }
@@ -46,7 +54,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .door-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(26px, 7vw, 44px); text-shadow: 0 3px 0 rgba(0, 0, 0, .28); }
 .door.locked { filter: saturate(.35) brightness(.62); }
 .door-lock { position: absolute; right: 8px; bottom: 6px; font-size: 15px; }
-.door.opened { background: linear-gradient(160deg, #24357f, #131d52); box-shadow: inset 0 4px 12px rgba(0, 0, 0, .55), 0 0 0 2px var(--line); }
+.door.opened { background: linear-gradient(160deg, rgba(36, 53, 127, .72), rgba(19, 29, 82, .72)); box-shadow: inset 0 4px 12px rgba(0, 0, 0, .55), 0 0 0 2px var(--line); }
 .door.opened::after { display: none; }
 .door.opened .door-num { inset: 6px auto auto 9px; display: block; font-size: 15px; color: var(--dim); text-shadow: none; }
 .door-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(28px, 8vw, 46px); padding-bottom: 10px; }
