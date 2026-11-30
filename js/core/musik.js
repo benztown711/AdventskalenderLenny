@@ -2,6 +2,7 @@
 // Das Lied liegt als Datei im Kalender, es wird nichts von fremden Servern geladen.
 // Handys erlauben Ton erst nach einer Berührung: die Musik startet beim ersten Tipp auf der Startseite.
 import { audio } from './audio.js';
+import { store } from './store.js';
 
 const SRC = new URL('../../audio/tuerchen-auf-herzen-weit.mp3', import.meta.url).href;
 const VOLUME = 0.28;   // leiser Hintergrund (Effekte der Spiele sind lauter)
@@ -10,7 +11,7 @@ const FADE = 1.2;      // Sekunden ein- und ausblenden
 let el = null, gain = null, stopTimer = null;
 
 // Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar, Ton an
-const wanted = () => !document.hidden && !audio.muted
+const wanted = () => !document.hidden && !audio.muted && store.musik
   && !document.body.classList.contains('in-game') && !document.body.classList.contains('in-opener');
 
 function build() {
@@ -47,6 +48,9 @@ function sync() {
     stopTimer = setTimeout(() => { if (!wanted()) el.pause(); }, FADE * 1000 + 80);
   }
 }
+
+// Musik-Schalter auf der Startseite (unabhängig vom Ton-Knopf für Effekte)
+export function setMusik(on) { store.musik = on; audio.unlock(); sync(); }
 
 export function startMusik() {
   // Erster Tipp (oder Taste) auf der Startseite startet die Musik, später auch das Wiederaufnehmen

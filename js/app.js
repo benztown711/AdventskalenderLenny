@@ -5,7 +5,7 @@ import { fx } from './core/fx.js';
 import { syncTime, unlockedDay, secondsToNext, isPreview } from './core/time.js';
 import { openDay, closeDay } from './core/shell.js';
 import { runOpener, closeOpener } from './opener/opener.js';
-import { startMusik } from './core/musik.js';
+import { startMusik, setMusik } from './core/musik.js';
 import { openKnobelEcke, closeKnobelEcke } from './core/knobel-ecke.js';
 
 const view = document.getElementById('view');
@@ -38,6 +38,7 @@ function renderCalendar() {
           <span class="chip big">⭐ <b>${store.totalStars()}</b> / 72</span>
           ${store.totalKeys() ? `<span class="chip big" title="Ohne Tipp gefundene Türchen">🗝️ <b>${store.totalKeys()}</b></span>` : ''}
           <button class="chip big" id="mute">${audio.muted ? '🔇 Ton aus' : '🔊 Ton an'}</button>
+          <span class="chip big music"><button id="musik" type="button" role="switch" aria-checked="${store.musik}">🎵 Musik: <b>${store.musik ? 'an' : 'aus'}</b></button><a id="dl" href="audio/tuerchen-auf-herzen-weit-download.mp3" download="Tuerchen-auf-Herzen-weit.mp3" title="Lied herunterladen" aria-label="Lied „Türchen auf, Herzen weit“ herunterladen">⬇️</a></span>
           <button class="chip big streber${store.streber ? ' on' : ''}" id="streber" role="switch" aria-checked="${store.streber}" title="Rätsel statt Suchspiele vor neuen Türchen">🎓 Streber-Modus: <b>${store.streber ? 'an' : 'aus'}</b></button>
         </div>
         ${store.streber ? '<button class="knobel-btn" id="knobel">🧩 Knobel-Ecke <span>Rätsel zum Üben</span></button>' : ''}
@@ -71,6 +72,10 @@ function renderCalendar() {
   };
   clearInterval(tickId); tickId = setInterval(tick, 1000); tick();
   view.querySelector('#mute').onclick = e => { audio.unlock(); audio.setMuted(!audio.muted); e.currentTarget.textContent = audio.muted ? '🔇 Ton aus' : '🔊 Ton an'; };
+  view.querySelector('#musik').onclick = e => {
+    const b = e.currentTarget; setMusik(!store.musik); audio.sfx('click');
+    b.setAttribute('aria-checked', store.musik); b.querySelector('b').textContent = store.musik ? 'an' : 'aus';
+  };
   view.querySelector('#streber').onclick = () => {
     audio.unlock(); audio.sfx(store.streber ? 'click' : 'power'); store.streber = !store.streber;
     renderCalendar(); view.querySelector('#streber')?.focus({ preventScroll: true });
