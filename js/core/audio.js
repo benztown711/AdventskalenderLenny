@@ -65,5 +65,9 @@ export const audio = {
     return () => { stopped = true; clearTimeout(timer); };
   },
   get muted() { return store.muted; },
-  setMuted(m) { store.muted = m; if (master) master.gain.value = m ? 0 : 0.6; },
+  setMuted(m) { store.muted = m; if (master) master.gain.value = m ? 0 : 0.6; muteListeners.forEach(fn => { try { fn(m); } catch {} }); },
+  // Für die Hintergrundmusik: Audio-Kontext samt Hauptregler (erst nach unlock() vorhanden) und Stumm-Meldung
+  node() { return ac ? { ctx: ac, out: master } : null; },
+  onMute(fn) { muteListeners.push(fn); },
 };
+const muteListeners = [];
