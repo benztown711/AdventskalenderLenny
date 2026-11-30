@@ -1,8 +1,8 @@
 // Türchen 1: Elfmeter-König
 // Ziehen/Wischen vom Ball Richtung Tor (Länge = Höhe, Kurve = Effet) oder Tastatur-Zielkreuz mit Leertaste.
 export const howto = {
-  touch: 'Zieh mit dem Finger vom Ball nach oben zum Tor: Richtung = Ecke, Länge = Höhe. Zieh in einer Kurve für Effet!',
-  keys: 'Drücke zweimal die Leertaste: erst stoppt die Richtung, dann Höhe und Schuss. Mit Pfeil links oder rechts bekommt der Ball Effet.',
+  touch: 'Zieh mit dem Finger vom Ball nach oben zum Tor: Richtung = Ecke, Länge = Höhe. Zieh in einer Kurve für Effet! Mit dem Zahnrad ⚙️ stellst du Torwart und Ball ein.',
+  keys: 'Drücke zweimal die Leertaste: erst stoppt die Richtung, dann Höhe und Schuss. Mit Pfeil links oder rechts bekommt der Ball Effet. Mit dem Zahnrad ⚙️ stellst du Torwart und Ball ein.',
 };
 export const starsInfo = '★ ab 800 Punkten · ★★ ab 1900 · ★★★ ab 3000';
 
@@ -12,6 +12,14 @@ const CX = 180, BX = 180, BY = 478, R0 = 22, RG = 8, ZE = 2.75;
 const SHOTS = 5;
 const STARS = [800, 1900, 3000];
 const COL = { gold: '#ffd166', red: '#ef476f', green: '#06d6a0', ice: '#8ecae6', violet: '#c77dff' };
+
+// Stellregler (Zahnrad): Schritte 0 bis 4. Torwart-Größe und Reaktion Schritt 0 = früherer, leichter Torwart.
+const CFG_STEPS = {
+  keeper: { name: '🧤 Torwart-Größe', icon: '🧤', scale: [1, 1.25, 1.55, 1.9, 2.3], words: ['klein', 'normal', 'groß', 'riesig', 'Monster'] },
+  react: { name: '⚡ Torwart-Reaktion', icon: '⚡', scale: [1, 1.3, 1.65, 2.1, 2.6], words: ['gemütlich', 'normal', 'flink', 'blitzschnell', 'Superheld'] },
+  ball: { name: '⚽ Ballgröße', icon: '⚽', scale: [0.75, 1, 1.4, 1.8, 2.3], words: ['klein', 'normal', 'groß', 'riesig', 'Monster'] },
+};
+const CFG_DEFAULT = { keeper: 1, react: 1, ball: 1 };
 
 const LEVELS = [
   { name: 'Anstoß', note: 'Der Torwart wärmt sich noch auf.',
@@ -49,6 +57,15 @@ export default {
     let drag = null, pend = { phase: 0, t: 0, t2: 0, x: CX, y: 200 };
     let K = { x: CX, mode: 'patrol', delayT: 0, x0: CX, h: null, des: null, cheerT: 0, caught: false, ph: 0 };
     let KP = LEVELS[0].k;
+    // Stellregler laden (gespeichert pro Gerät), Torwart-Werte daraus ableiten
+    let cfg = { ...CFG_DEFAULT };
+    try { const c = ctx.load('cfg', null); if (c) for (const k of Object.keys(CFG_DEFAULT)) if (Number.isInteger(c[k]) && c[k] >= 0 && c[k] <= 4) cfg[k] = c[k]; } catch { /* egal */ }
+    let ks = 1, rs = 1, bs = 1, rb = RG, panelOpen = false;
+    const derive = k => ({ ...k, hr: k.hr * ks, delay: k.delay / rs, rate: k.rate * rs, reach: k.reach * (1 + (rs - 1) * 0.6), smart: Math.min(0.95, 1 - (1 - k.smart) / rs), err: k.err / rs });
+    function applyCfg() {
+      ks = CFG_STEPS.keeper.scale[cfg.keeper]; rs = CFG_STEPS.react.scale[cfg.react]; bs = CFG_STEPS.ball.scale[cfg.ball]; rb = RG * bs;
+      KP = derive(LEVELS[lvl].k);
+    }
     let finished = false, shortMsg = 0;
 
     const flakes = Array.from({ length: 46 }, () => ({ x: rnd(0, W), y: rnd(0, H), s: rnd(0.8, 2.2), v: rnd(14, 40), ph: rnd(0, 6) }));
@@ -90,7 +107,7 @@ export default {
     // ---------- Level & Schüsse ----------
     function startLevel(i) {
       lvl = i; shotNo = 0; levelGoals = 0; results[i] = [];
-      KP = LEVELS[i].k;
+      applyCfg();
       targets = LEVELS[i].targets.map(t => ({ ...t, alive: true, bx: t.x, by: t.y }));
       obs = LEVELS[i].obs.map(o => ({ ...o }));
       state = 'intro'; stateT = 0; K.mode = 'patrol'; K.cheerT = 0; ball = null; shot = null;
@@ -139,7 +156,7 @@ export default {
 
     // ---------- Eingabe ----------
     ctx.on(canvas, 'pointerdown', e => {
-      au.unlock();
+      au.unlock(); if (panelOpen) return;
       if (state === 'intro' && stateT > 0.5) { stateT = 99; return; }
       if (state === 'result' && stateT > 0.7) { stateT = 99; return; }
       if (state !== 'aim') return;
@@ -163,7 +180,7 @@ export default {
     ctx.on(canvas, 'pointercancel', () => { drag = null; });
     ctx.input.onPress(n => {
       if (n !== 'a' && n !== 'b') return;
-      au.unlock();
+      au.unlock(); if (panelOpen) return;
       if (state === 'intro' && stateT > 0.5) { stateT = 99; return; }
       if (state === 'result' && stateT > 0.7) { stateT = 99; return; }
       if (state !== 'aim' || drag || touch) return;
@@ -189,21 +206,21 @@ export default {
       const bx = shot.tx, by = shot.ty;
       const pose = keeperPose();
       let out = 'miss', saved = false, caught = false, pts = 0, ob = null, wood = null, hitT = null;
-      ob = obs.find(o => Math.abs(bx - o.x) < o.w / 2 + RG * 0.8 && Math.abs(by - o.y) < o.h / 2 + RG * 0.8);
+      ob = obs.find(o => Math.abs(bx - o.x) < o.w / 2 + rb * 0.8 && Math.abs(by - o.y) < o.h / 2 + rb * 0.8);
       if (!ob) {
         if (K.mode === 'dive' && K.h) {
           const d = Math.hypot(Math.max(0, Math.abs(bx - K.h.x) - 9), by - K.h.y);
-          if (d < KP.hr) { saved = true; caught = d < KP.hr * 0.55; }
+          if (d < KP.hr + (rb - RG)) { saved = true; caught = d < (KP.hr + (rb - RG)) * 0.55; }
         }
         if (!saved) {
-          const cy = GY - pose.lift - 34;
-          if (Math.abs(bx - pose.kx) < 19 && Math.abs(by - cy) < 34) saved = true;
+          const cy = GY - pose.lift - 34 * ks;
+          if (Math.abs(bx - pose.kx) < 19 * ks + (rb - RG) && Math.abs(by - cy) < 34 * ks + (rb - RG)) saved = true;
         }
       }
       if (!ob && !saved) {
-        const nearL = Math.abs(bx - PL) < RG + 1 && by > BAR - RG && by < GY + 4;
-        const nearR = Math.abs(bx - PR) < RG + 1 && by > BAR - RG && by < GY + 4;
-        const nearB = Math.abs(by - BAR) < RG + 1 && bx > PL - RG && bx < PR + RG;
+        const nearL = Math.abs(bx - PL) < rb + 1 && by > BAR - rb && by < GY + 4;
+        const nearR = Math.abs(bx - PR) < rb + 1 && by > BAR - rb && by < GY + 4;
+        const nearB = Math.abs(by - BAR) < rb + 1 && bx > PL - rb && bx < PR + rb;
         if (nearL || nearR || nearB) {
           const inside = (!nearL || bx > PL) && (!nearR || bx < PR) && (!nearB || by > BAR);
           wood = { inside, bar: nearB && !nearL && !nearR };
@@ -239,7 +256,7 @@ export default {
         au.melody([[72, 0.5], [76, 0.5], [79, 0.5], [84, 1.5]], { bpm: 230, type: 'square', vol: 0.09 });
         if (hitT) au.sfx('power');
         if (out === 'postin') klonk();
-        ball = { x: bx, y: by, vx: (bx - CX) * 0.08 + rnd(-15, 15), vy: -12, r: RG, vr: -0.9, g: 280, floor: GY - 10, bounce: 0.35, rot: 0, a: 1 };
+        ball = { x: bx, y: by, vx: (bx - CX) * 0.08 + rnd(-15, 15), vy: -12, r: rb, vr: -0.9, g: 280, floor: GY - 10, bounce: 0.35, rot: 0, a: 1 };
         K.mode = K.mode === 'dive' ? 'lie' : 'patrol';
         resultWait = streak >= 3 ? 1.9 : 1.6;
       } else {
@@ -248,25 +265,25 @@ export default {
           big = 'EISBLOCK!'; bigColor = COL.ice;
           au.sfx('hit'); au.tone(2200, 0.15, 'triangle', 0.1); au.tone(1700, 0.2, 'triangle', 0.1, null, 0.06); crowdGroan();
           spawn(22, bx, by, { colors: [COL.ice, '#fff'], v1: 180 }); shakeAmp = 4;
-          ball = { x: bx, y: by, vx: rnd(-90, 90), vy: -90, r: RG, vr: 8, g: 500, floor: GY + 40, bounce: 0.4, rot: 0, a: 1 };
+          ball = { x: bx, y: by, vx: rnd(-90, 90), vy: -90, r: rb, vr: 8, g: 500, floor: GY + 40, bounce: 0.4, rot: 0, a: 1 };
         } else if (out === 'caught' || out === 'parry') {
           big = out === 'caught' ? 'GEHALTEN!' : 'GEPARRT!'; bigColor = COL.red;
           au.sfx('hit'); crowdGroan(); au.tone(200, 0.2, 'square', 0.15, 120);
           spawn(16, bx, by, { colors: ['#fff', COL.ice], v1: 150 }); shakeAmp = 3; ctx.fx.shake(160);
-          if (out === 'caught') ball = { x: bx, y: by, vx: 0, vy: 0, r: RG, vr: 0, g: 0, floor: 999, bounce: 0, rot: 0, a: 1, stuck: true };
-          else ball = { x: bx, y: by, vx: (bx > pose.kx ? 1 : -1) * rnd(110, 190), vy: -rnd(60, 130), r: RG, vr: 3, g: 520, floor: GY + 14, bounce: 0.45, rot: 0, a: 1 };
+          if (out === 'caught') ball = { x: bx, y: by, vx: 0, vy: 0, r: rb, vr: 0, g: 0, floor: 999, bounce: 0, rot: 0, a: 1, stuck: true };
+          else ball = { x: bx, y: by, vx: (bx > pose.kx ? 1 : -1) * rnd(110, 190), vy: -rnd(60, 130), r: rb, vr: 3, g: 520, floor: GY + 14, bounce: 0.45, rot: 0, a: 1 };
           const wasDive = K.mode === 'dive' && K.h;
           K.mode = 'cheer'; K.cheerT = 0; K.caught = out === 'caught';
           if (!wasDive) { K.x0 = K.x; K.h = { x: K.x, y: GY - 38 }; }
         } else if (out === 'postout') {
           big = 'KLONK!'; bigColor = COL.violet; klonk(); crowdGroan(); shakeAmp = 7; ctx.fx.shake(300); flash = 0.2;
           spawn(18, bx, by, { colors: ['#fff', COL.gold], v1: 200 });
-          ball = wood.bar ? { x: bx, y: by, vx: rnd(-40, 40), vy: -140, r: RG, vr: 5, g: 420, floor: GY + 30, bounce: 0.4, rot: 0, a: 1 }
-            : { x: bx, y: by, vx: (bx < CX ? -1 : 1) * 130, vy: -40, r: RG, vr: 5, g: 420, floor: GY + 30, bounce: 0.4, rot: 0, a: 1 };
+          ball = wood.bar ? { x: bx, y: by, vx: rnd(-40, 40), vy: -140, r: rb, vr: 5, g: 420, floor: GY + 30, bounce: 0.4, rot: 0, a: 1 }
+            : { x: bx, y: by, vx: (bx < CX ? -1 : 1) * 130, vy: -40, r: rb, vr: 5, g: 420, floor: GY + 30, bounce: 0.4, rot: 0, a: 1 };
         } else {
           big = by < BAR ? 'DRÜBER!' : 'DANEBEN!'; bigColor = COL.ice;
           au.sfx('bad'); crowdGroan(); au.sfx('swoosh');
-          ball = { x: bx, y: by, vx: (bx - CX) * 0.5, vy: -70, r: RG, vr: -2.2, g: 0, floor: 9999, bounce: 0, rot: 0, a: 1 };
+          ball = { x: bx, y: by, vx: (bx - CX) * 0.5, vy: -70, r: rb, vr: -2.2, g: 0, floor: 9999, bounce: 0, rot: 0, a: 1 };
         }
         K.mode = K.mode === 'wait' ? 'patrol' : K.mode;
         resultWait = 1.4;
@@ -358,7 +375,7 @@ export default {
       const z = 1 + (ZE - 1) * t, u = (1 - 1 / z) / (1 - 1 / ZE);
       return {
         x: BX + (shot.tx - BX) * u + shot.curve * 58 * Math.sin(Math.PI * u),
-        y: BY + (shot.ty - BY) * u - shot.arc * Math.sin(Math.PI * u), r: R0 / z, u,
+        y: BY + (shot.ty - BY) * u - shot.arc * Math.sin(Math.PI * u), r: R0 * bs / z, u,
       };
     }
 
@@ -476,12 +493,12 @@ export default {
     }
     function drawKeeper() {
       const pose = keeperPose();
-      shadow(pose.kx, GY + 2, 24, 0.3);
-      g.save(); g.translate(pose.kx, GY - pose.lift); g.rotate(pose.th);
+      shadow(pose.kx, GY + 2, 24 * ks, 0.3);
+      g.save(); g.translate(pose.kx, GY - pose.lift); g.rotate(pose.th); g.scale(ks, ks);
       // Hände (lokal)
       let hands;
-      if (K.mode === 'cheer') hands = K.caught && K.h ? [[-9, 0], [9, 0]].map(([ox]) => rotInv(K.h.x + ox, K.h.y, pose)) : [[-18, -70], [18, -70]];
-      else if (K.mode === 'dive' || K.mode === 'lie') hands = [-10, 10].map(ox => rotInv(K.h.x + ox, K.h.y, pose));
+      if (K.mode === 'cheer') hands = K.caught && K.h ? [[-9, 0], [9, 0]].map(([ox]) => rotInv(K.h.x + ox, K.h.y, pose).map(v => v / ks)) : [[-18, -70], [18, -70]];
+      else if (K.mode === 'dive' || K.mode === 'lie') hands = [-10, 10].map(ox => rotInv(K.h.x + ox, K.h.y, pose).map(v => v / ks));
       else hands = [[-26, -34 + Math.sin(time * 4) * 3], [26, -34 + Math.sin(time * 4 + 1) * 3]];
       // Körper
       const body = (cx, cy, r) => { const gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bcd3ea'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.fill(); };
@@ -615,8 +632,8 @@ export default {
 
       // Ball
       if (state === 'aim' || state === 'intro') {
-        const sq = 1 + Math.sin(time * 3) * 0.015; shadow(BX, BY + 17, R0, 0.35);
-        drawBall(BX, BY, R0 * sq, drag ? time * 6 : 0.3);
+        const sq = 1 + Math.sin(time * 3) * 0.015; shadow(BX, BY + 17, R0 * bs, 0.35);
+        drawBall(BX, BY, R0 * bs * sq, drag ? time * 6 : 0.3);
       } else if (state === 'flight' && shot) {
         const b = ballAt(Math.min(1, shot.t));
         const gy = BY + 17 + (GY - (BY + 17)) * b.u, gx = BX + (shot.tx - BX) * b.u + shot.curve * 58 * Math.sin(Math.PI * b.u);
@@ -644,8 +661,58 @@ export default {
       g.restore();
     }
 
+    // ---------- Stellregler (Zahnrad) ----------
+    if (!document.getElementById('g1-style')) {
+      const st = document.createElement('style'); st.id = 'g1-style';
+      st.textContent = `.g1-gear{position:absolute;right:10px;top:10px;z-index:5;min-width:44px;height:44px;border-radius:14px;background:rgba(11,20,55,.78);border:2px solid var(--line);color:#fff;font-size:22px;line-height:1}
+.g1-gear:active{transform:scale(.94)}
+.g1-panel{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:rgba(4,8,28,.8);touch-action:auto}
+.g1-panel[hidden]{display:none}
+.g1-card{width:min(360px,100%);background:linear-gradient(170deg,#2b3c94,#18225c);border:2px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.g1-card h3{margin:0 0 4px;color:var(--gold);font-size:21px}.g1-card p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.g1-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-bottom:12px}
+.g1-row b{font-size:16px}.g1-val{grid-column:1;font-size:14px;color:var(--gold)}
+.g1-step{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:6px}
+.g1-step button{width:44px;height:44px;border-radius:12px;background:var(--panel);border:2px solid var(--line);color:#fff;font-size:22px;font-weight:800}
+.g1-step button:disabled{opacity:.35}
+.g1-dots{display:flex;gap:4px;min-width:58px;justify-content:center}.g1-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}.g1-dots i.on{background:var(--gold)}
+.g1-btns{display:flex;gap:8px;margin-top:6px}.g1-btns button{flex:1;min-height:44px;border-radius:14px;font-weight:800;font-size:16px;background:var(--panel);border:2px solid var(--line);color:#fff}
+.g1-btns button.primary{background:var(--gold);color:#222;border-color:var(--gold)}`;
+      document.head.appendChild(st);
+    }
+    const gear = document.createElement('button');
+    gear.className = 'g1-gear'; gear.type = 'button'; gear.textContent = '⚙️'; gear.setAttribute('aria-label', 'Einstellungen: Torwart und Ball');
+    const panel = document.createElement('div'); panel.className = 'g1-panel'; panel.hidden = true;
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Einstellungen');
+    panel.innerHTML = `<div class="g1-card"><h3>⚙️ Einstellungen</h3><p>Mach den Torwart oder den Ball größer, den Torwart schneller.</p>
+      ${Object.entries(CFG_STEPS).map(([k, c]) => `<div class="g1-row" data-k="${k}"><b>${c.name}</b><span class="g1-val"></span>
+        <div class="g1-step"><button type="button" data-d="-1" aria-label="${c.name} kleiner">−</button><span class="g1-dots">${'<i></i>'.repeat(5)}</span><button type="button" data-d="1" aria-label="${c.name} größer">+</button></div></div>`).join('')}
+      <div class="g1-btns"><button type="button" data-a="reset">Zurücksetzen</button><button type="button" class="primary" data-a="ok">Fertig</button></div></div>`;
+    ctx.root.appendChild(gear); ctx.root.appendChild(panel);
+    const paintPanel = () => panel.querySelectorAll('.g1-row').forEach(row => {
+      const k = row.dataset.k, v = cfg[k], c = CFG_STEPS[k];
+      row.querySelector('.g1-val').textContent = c.words[v] + (v === CFG_DEFAULT[k] ? ' (Standard)' : '');
+      row.querySelectorAll('.g1-dots i').forEach((d, i) => d.classList.toggle('on', i <= v));
+      row.querySelector('[data-d="-1"]').disabled = v <= 0; row.querySelector('[data-d="1"]').disabled = v >= 4;
+    });
+    const setPanel = open => {
+      panelOpen = open; panel.hidden = !open; drag = null;
+      if (open) { paintPanel(); panel.querySelector('[data-a="ok"]').focus(); } else gear.blur();
+    };
+    ctx.on(gear, 'click', () => { au.unlock(); au.sfx('click'); setPanel(true); });
+    ctx.on(panel, 'click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      au.sfx('click');
+      if (b.dataset.a === 'ok') return setPanel(false);
+      if (b.dataset.a === 'reset') cfg = { ...CFG_DEFAULT };
+      else { const k = b.closest('.g1-row').dataset.k; cfg[k] = clamp(cfg[k] + (+b.dataset.d), 0, 4); }
+      try { ctx.save('cfg', cfg); } catch { /* egal */ }
+      applyCfg(); paintPanel();
+    });
+    ctx.on(panel, 'pointerdown', e => e.stopPropagation());
+
     startLevel(0);
-    ctx.loop(dt => { update(dt); draw(); });
+    ctx.loop(dt => { if (!panelOpen) update(dt); draw(); });
     return { destroy() { } };
   },
 };
