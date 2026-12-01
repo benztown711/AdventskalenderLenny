@@ -1,6 +1,8 @@
-// Hintergrundmusik nur auf der Startseite des Kalenders (nicht in Türchen und Türöffnern).
+// Hintergrundmusik: Das Feuerbach-Lied läuft überall durch (Startseite, Türöffner, Türchen), die Effekte der Spiele
+// kommen dazu. Nur in Türchen mit eigener Musik (Pixel-Hüpfer, Glocken-Beat, Finale) macht es Pause.
+// Die sanfte "Stille Nacht"-Schleife der Stufe "Weihnachts-Melodie" bleibt auf die Startseite beschränkt.
 // Das Lied liegt als Datei im Kalender, es wird nichts von fremden Servern geladen.
-// Handys erlauben Ton erst nach einer Berührung: die Musik startet beim ersten Tipp auf der Startseite.
+// Handys erlauben Ton erst nach einer Berührung: die Musik startet beim ersten Tipp, egal wohin.
 import { audio } from './audio.js';
 import { store } from './store.js';
 
@@ -10,10 +12,14 @@ const FADE = 1.2;      // Sekunden ein- und ausblenden
 
 let el = null, gain = null, stopTimer = null;
 
-// Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar, Wahl "Feuerbach-Lied"
+// Startseite = kein Türchen und kein Türöffner offen, Tab sichtbar
 const startseite = () => !document.hidden
   && !document.body.classList.contains('in-game') && !document.body.classList.contains('in-opener');
-const wanted = () => startseite() && store.klang === 'lied';
+// Türchen, deren eigene Musik zum Spiel gehört: dort schweigt das Lied und läuft danach an gleicher Stelle weiter
+const EIGENE_MUSIK = [17, 21, 24];
+const eigeneMusik = () => document.body.classList.contains('in-game')
+  && EIGENE_MUSIK.includes(+(location.hash.match(/^#\/(\d{1,2})$/)?.[1] || 0));
+const wanted = () => !document.hidden && store.klang === 'lied' && !eigeneMusik();
 const wantedMelodie = () => startseite() && store.klang === 'melodie';
 
 // "Stille Nacht" (gemeinfrei) als sanfte Schleife für die Stufe "Weihnachts-Melodie", Note für Note geplant,
@@ -71,11 +77,12 @@ function sync() {
 }
 
 export function startMusik() {
-  // Erster Tipp (oder Taste) auf der Startseite startet die Musik, später auch das Wiederaufnehmen
+  // Erster Tipp (oder Taste) startet die Musik, später auch das Wiederaufnehmen
   const gesture = () => { if (wanted() || wantedMelodie()) { audio.unlock(); sync(); } };
   addEventListener('pointerdown', gesture, true);
   addEventListener('keydown', gesture, true);
   document.addEventListener('visibilitychange', sync);
+  addEventListener('hashchange', () => setTimeout(sync, 0));   // direkter Wechsel zwischen zwei Türchen
   audio.onMute(() => sync());
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
